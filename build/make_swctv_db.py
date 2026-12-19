@@ -130,7 +130,10 @@ def find_named_channel(name, url, residx: int):
                 pass
 
 
-re_info = re.compile(r'#EXTINF:-1\s*.*?,(.+)')
+# Match the display name after the first comma outside a quoted attribute.
+# Some tvg-* attributes contain commas, so a non-greedy `.*?,` splits those
+# lines too early.
+re_info = re.compile(r'#EXTINF:-1\s*(?:(?:"[^"]*")|[^",])*,(.+)')
 re_iptv_replace = re.compile(r' \(.+\)')  # like ' (fra/eng)'
 info = None
 
