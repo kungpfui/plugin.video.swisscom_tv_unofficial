@@ -7,6 +7,7 @@ Allows to watch unencrypted Swisscom TV video streams with Kodi.
 
 import sys
 import os
+import re
 import sqlite3
 
 try:
@@ -70,31 +71,30 @@ def prefered_url(channels):
     return ch
 
 
+def channel_key(name):
+    """Normalize display names shared by SD, HD, UHD, and 4K variants."""
+    return re.sub(r'\s+(?:hd|uhd|4k)\s*$', '', name, flags=re.IGNORECASE).strip().casefold()
+
+
 def resolution_filter(channels):
-    """Try to remove not prefered channel resolutions."""
-    pref_res = __settings__.getSetting("prefered_resolution")
+    """Select one preferred resolution for each channel."""
+    preferred = {
+        'SD': 0,
+        'HD': 1,
+        'UHD': 2,
+    }.get(__settings__.getSetting('prefered_resolution'), 1)
 
-    names = []
-    for url, name, language, resolution, desc_id, thumb, desc in channels:
-        names.append(name.lower())
+    grouped = {}
+    for channel in channels:
+        grouped.setdefault(channel_key(channel[1]), []).append(channel)
 
-    ch = []
-    for url, name, language, resolution, desc_id, thumb, desc in channels:
-        if pref_res == 'SD' and resolution != 0:
-            found = word_replace(name.lower(), ('hd', 'uhd', '4k', '4k1'))
-            if found in names:
-                continue
-        elif pref_res == 'HD' and resolution != 1:
-            found = word_replace(name.lower(), ('uhd', '4k', '4k1')) + ' hd'
-            if found in names:
-                continue
-        elif pref_res == 'UHD' and resolution != 2:
-            found = word_replace(name.lower(), ('hd',)) + ' uhd'
-            if found in names:
-                continue
+    filtered = []
+    for variants in grouped.values():
+        available = {channel[3] for channel in variants}
+        selected = min(available, key=lambda resolution: (abs(resolution - preferred), resolution))
+        filtered.extend(channel for channel in variants if channel[3] == selected)
 
-        ch.append((url, name, language, resolution, desc_id, thumb, desc))
-    return ch
+    return filtered
 
 
 def favorites(db, folder, entry):
