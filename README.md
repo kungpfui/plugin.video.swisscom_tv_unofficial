@@ -1,5 +1,7 @@
-# Kodi - Swisscom TV (Unofficial)
-Unofficial Kodi plugin for Swisscom TV customers only. Allows to watch unencrypted Swisscom TV video streams with Kodi.
+# Kodi – Swisscom TV (Unofficial)
 
-# Installation
-Just download all files as zip and use Kodi's "install from zip file" to install the plugin.
+An unofficial Kodi add-on for Swisscom TV customers. It allows you to watch unencrypted Swisscom TV video streams in Kodi.
+
+## Installation
+
+Download the add-on as a ZIP archive, then use Kodi’s **Install from zip file** option to install it.
